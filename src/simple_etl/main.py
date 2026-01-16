@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from simple_etl.api.brands import router as brands_router
 from simple_etl.db import get_engine
 
 app = FastAPI(title="Simple ETL", version="0.1.0")
+app.include_router(brands_router)
 
 
 @app.get("/health")
