@@ -1,0 +1,32 @@
+[project]
+name = "simple-etl"
+version = "0.1.0"
+description = "ETL pipeline technical assessment: ingest JSON sources, normalize, dedupe, and expose via FastAPI + Postgres."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Candidate" }]
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.30.0",
+  "pydantic-settings>=2.6.0",
+  "sqlalchemy>=2.0.30",
+  "psycopg[binary]>=3.2.0",
+  "python-dateutil>=2.9.0",
+  "python-slugify>=8.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.6.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
