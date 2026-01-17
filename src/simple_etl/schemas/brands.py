@@ -37,4 +37,5 @@ class SyncOut(BaseModel):
     sync_time_ms: int
     files_skipped: int = Field(default=0, ge=0)
     file_errors: dict[str, str] = Field(default_factory=dict)
+    sync_run_id: int | None = None
 

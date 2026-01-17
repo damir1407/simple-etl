@@ -47,6 +47,14 @@ class BrandRepository:
         brands = list(self.db.scalars(stmt).all())
         return brands, total
 
+    def get_hashes(self, ids: Iterable[str]) -> dict[str, str]:
+        ids = list(ids)
+        if not ids:
+            return {}
+        stmt = select(Brand.id, Brand.data_hash).where(Brand.id.in_(ids))
+        rows = self.db.execute(stmt).all()
+        return {str(r[0]): str(r[1]) for r in rows}
+
     def upsert_many(self, brands: Iterable[Brand]) -> tuple[int, int]:
         """
         Returns (inserted, updated).
@@ -63,8 +71,12 @@ class BrandRepository:
                 inserted += 1
                 continue
 
+            # Record-level incremental: if hash is unchanged, skip quickly.
+            if existing.data_hash == incoming.data_hash:
+                continue
+
             changed = False
-            for field in ("name", "ad_count", "last_seen", "country_code", "source"):
+            for field in ("name", "ad_count", "last_seen", "country_code", "source", "data_hash"):
                 new_val = getattr(incoming, field)
                 if getattr(existing, field) != new_val:
                     setattr(existing, field, new_val)

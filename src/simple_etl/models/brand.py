@@ -19,4 +19,5 @@ class Brand(TimestampMixin, Base):
     last_seen: Mapped[date | None] = mapped_column(Date, nullable=True)
     country_code: Mapped[str | None] = mapped_column(String, nullable=True)
     source: Mapped[str] = mapped_column(String, nullable=False)
+    data_hash: Mapped[str] = mapped_column(String, nullable=False, default="")
 

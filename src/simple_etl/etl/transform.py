@@ -7,7 +7,7 @@ from typing import Any
 from dateutil import parser as date_parser
 from slugify import slugify
 
-from simple_etl.etl.types import NormalizedBrand
+from simple_etl.etl.types import ConflictEvent, NormalizedBrand
 
 
 def _parse_date(value: str) -> date | None:
@@ -81,7 +81,7 @@ def normalize_record(source: str, record: dict[str, Any]) -> NormalizedBrand:
     )
 
 
-def dedup(normalized: list[NormalizedBrand]) -> tuple[list[NormalizedBrand], int]:
+def dedup(normalized: list[NormalizedBrand]) -> tuple[list[NormalizedBrand], int, list[ConflictEvent]]:
     """
     Deduplicate across sources by id.
 
@@ -97,6 +97,7 @@ def dedup(normalized: list[NormalizedBrand]) -> tuple[list[NormalizedBrand], int
 
     merged: list[NormalizedBrand] = []
     duplicates_merged = 0
+    conflicts: list[ConflictEvent] = []
 
     for brand_id, items in by_id.items():
         if len(items) > 1:
@@ -130,6 +131,32 @@ def dedup(normalized: list[NormalizedBrand]) -> tuple[list[NormalizedBrand], int
         sources = sorted({x.source for x in items if x.source})
         chosen_source = ",".join(sources)
 
+        if len(items) > 1:
+            conflicts.append(
+                ConflictEvent(
+                    brand_id=brand_id,
+                    sources=sources,
+                    chosen={
+                        "id": brand_id,
+                        "name": chosen_name,
+                        "ad_count": chosen_ads,
+                        "last_seen": chosen_last_seen.isoformat() if chosen_last_seen else None,
+                        "country_code": chosen_country,
+                        "source": chosen_source,
+                    },
+                    candidates=[
+                        {
+                            "name": x.name,
+                            "ad_count": x.ad_count,
+                            "last_seen": x.last_seen.isoformat() if x.last_seen else None,
+                            "country_code": x.country_code,
+                            "source": x.source,
+                        }
+                        for x in items
+                    ],
+                )
+            )
+
         merged.append(
             NormalizedBrand(
                 id=brand_id,
@@ -141,5 +168,5 @@ def dedup(normalized: list[NormalizedBrand]) -> tuple[list[NormalizedBrand], int
             )
         )
 
-    return merged, duplicates_merged
+    return merged, duplicates_merged, conflicts
 

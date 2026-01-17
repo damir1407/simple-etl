@@ -13,3 +13,11 @@ class NormalizedBrand:
     country_code: str | None
     source: str
 
+
+@dataclass(frozen=True)
+class ConflictEvent:
+    brand_id: str
+    sources: list[str]
+    chosen: dict
+    candidates: list[dict]
+
